@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Athlispace-X — Plateforme SaaS de Gestion Sportive</title>
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgMain: '#11141A',
+            bgCard: '#1C212B',
+            bgElevated: '#252C38',
+            borderSubtle: '#2E3746',
+            tealPerf: '#63BDB5',
+            goldComp: '#FCD04D',
+            cyanData: '#22C5E8',
+            emeraldOk: '#10B981',
+            amberWarn: '#F59E0B',
+            coralErr: '#EF4444',
+            textMain: '#EEF2F0',
+            textMuted: '#94A3B8',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 10px 30px -10px rgba(0, 0, 0, 0.55)',
+            'teal-glow': '0 0 24px -4px rgba(99, 189, 181, 0.28)',
+            'gold-glow': '0 4px 20px -2px rgba(252, 208, 77, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #11141A;
+      color: #EEF2F0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #11141A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2E3746;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #63BDB5;
+    }
+    /* Subtle tactical grid background for Auth & Hero banners */
+    .tactical-grid {
+      background-image: 
+        linear-gradient(to right, rgba(46, 55, 70, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(46, 55, 70, 0.25) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    /* Smooth screen transition */
+    .view-animate {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Interactive bar hover */
+    .chart-bar {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .chart-bar:hover {
+      filter: brightness(1.15);
+      transform: scaleY(1.03);
+    }
+  </style>
+</head>
+<body class="bg-bgMain text-textMain antialiased selection:bg-tealPerf/30 selection:text-tealPerf">
+
+  <!-- TOAST NOTIFICATION SYSTEM (No alert() used) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL SYSTEM -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity">
+    <div id="modal-content" class="bg-bgCard border border-borderSubtle rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden transform transition-all">
+      <!-- Dynamic modal content injected here -->
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- AUTHENTICATION SCREENS (9: CONNEXION & 10: CRÉATION DE COMPTE)        -->
+  <!-- ===================================================================== -->
+  <div id="auth-wrapper" class="hidden min-h-screen w-full tactical-grid relative flex flex-col justify-between p-4 sm:p-8">
+    <!-- Top Bar in Auth -->
+    <div class="max-w-6xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('dashboard')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-tealPerf to-cyanData flex items-center justify-center text-bgMain font-display font-bold text-xl shadow-teal-glow">
+          X
+        </div>
+        <div>
+          <span class="font-display font-bold text-xl tracking-tight text-textMain">Athlispace-<span class="text-tealPerf">X</span></span>
+          <span class="block text-[11px] font-mono-num text-textMuted uppercase tracking-widest">Club OS • Maroc</span>
+        </div>
+      </div>
+      <button onclick="navigateTo('dashboard')" class="px-4 py-2 rounded-xl bg-bgCard hover:bg-bgElevated border border-borderSubtle text-xs sm:text-sm font-medium text-tealPerf flex items-center gap-2 transition">
+        <span>Retour au Cockpit Démo</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+      </button>
+    </div>
+
+    <!-- Screen 9: Page de Connexion -->
+    <div id="screen-login" class="max-w-md w-full mx-auto my-8 view-animate">
+      <div class="bg-bgCard/95 backdrop-blur-md border border-borderSubtle rounded-2xl p-6 sm:p-8 shadow-card relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-tealPerf via-cyanData to-goldComp"></div>
+        
+        <div class="mb-6 text-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tealPerf/10 border border-tealPerf/30 text-tealPerf text-xs font-mono-num mb-3">
+            <span class="w-2 h-2 rounded-full bg-tealPerf animate-pulse"></span>
+            ACCÈS SÉCURISÉ DIRECTION & STAFF
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-textMain">Connexion au Club</h1>
+          <p class="text-sm text-textMuted mt-1.5">Pilotez vos effectifs, cotisations en DH et performances.</p>
+        </div>
+
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-textMuted uppercase tracking-wider mb-1.5">Email professionnel</label>
+            <div class="relative">
+              <input type="email" required value="y.benali@atlas-athletic.ma" class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl px-4 py-3 text-sm text-textMain outline-none transition" placeholder="directeur@club.ma" />
+              <span class="absolute right-3.5 top-3.5 text-textMuted">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-medium text-textMuted uppercase tracking-wider">Mot de passe</label>
+              <button type="button" onclick="showToast('Lien de réinitialisation envoyé à votre adresse.', 'info')" class="text-xs text-tealPerf hover:underline">Mot de passe oublié ?</button>
+            </div>
+            <div class="relative">
+              <input type="password" required value="••••••••••••" class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl px-4 py-3 text-sm text-textMain outline-none transition" placeholder="••••••••" />
+              <span class="absolute right-3.5 top-3.5 text-textMuted">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-textMuted">
+              <input type="checkbox" checked class="rounded border-borderSubtle bg-bgMain text-tealPerf focus:ring-0" />
+              <span>Rester connecté (30 jours)</span>
+            </label>
+            <span class="text-xs font-mono-num text-emeraldOk">SSL 256-bit</span>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-goldComp hover:bg-amber-300 text-bgMain font-display font-bold text-sm shadow-gold-glow transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+            <span>Se connecter à l'espace</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </form>
+
+        <!-- Quick Role Demo Switch -->
+        <div class="mt-6 pt-5 border-t border-borderSubtle">
+          <p class="text-[11px] font-mono-num uppercase text-textMuted text-center mb-3">Accès rapide démo soutenance</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="quickDemoLogin('Directeur Sportif', 'dashboard')" class="p-2.5 rounded-xl bg-bgElevated hover:border-tealPerf border border-borderSubtle text-left transition">
+              <div class="text-xs font-semibold text-textMain">Admin Club</div>
+              <div class="text-[11px] text-tealPerf">Vue complète</div>
+            </button>
+            <button onclick="quickDemoLogin('Parent Élève', 'parents')" class="p-2.5 rounded-xl bg-bgElevated hover:border-cyanData border border-borderSubtle text-left transition">
+              <div class="text-xs font-semibold text-textMain">Espace Parent</div>
+              <div class="text-[11px] text-cyanData">Portail famille</div>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-center text-xs text-textMuted mt-6">
+          Nouveau club ou académie ? 
+          <button onclick="navigateTo('register')" class="text-goldComp font-semibold hover:underline ml-1">Créer un compte club</button>
+        </p>
+      </div>
+    </div>
+
+    <!-- Screen 10: Page de Création de Compte -->
+    <div id="screen-register" class="hidden max-w-2xl w-full mx-auto my-6 view-animate">
+      <div class="bg-bgCard/95 backdrop-blur-md border border-borderSubtle rounded-2xl p-6 sm:p-8 shadow-card relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-goldComp via-tealPerf to-cyanData"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div>
+            <span class="text-xs font-mono-num text-goldComp uppercase tracking-wider">DÉPLOIEMENT EN 2 MINUTES</span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-textMain mt-0.5">Créer votre espace Club</h1>
+          </div>
+          <span class="px-3 py-1 rounded-lg bg-bgElevated border border-borderSubtle text-xs font-mono-num text-tealPerf self-start">14 JOURS D'ESSAI PRO</span>
+        </div>
+
+        <form onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-textMuted uppercase tracking-wider mb-1.5">Nom du Club / Académie</label>
+              <input type="text" required value="Atlas Athletic Club Casablanca" class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl px-4 py-2.5 text-sm text-textMain outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-textMuted uppercase tracking-wider mb-1.5">Ville</label>
+              <select class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl px-4 py-2.5 text-sm text-textMain outline-none">
+                <option>Casablanca</option>
+                <option>Rabat</option>
+                <option>Meknès</option>
+                <option>Marrakech</option>
+                <option>Tanger</option>
+                <option>Fès</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-textMuted uppercase tracking-wider mb-1.5">Nom du responsable</label>
+              <input type="text" required value="Youssef Benali" class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl px-4 py-2.5 text-sm text-textMain outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-textMuted uppercase tracking-wider mb-1.5">Email professionnel</label>
+              <input type="email" required value="direction@atlas-athletic.ma" class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl px-4 py-2.5 text-sm text-textMain outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-textMuted uppercase tracking-wider mb-2">Formule SaaS Athlispace-X</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="plan" class="peer sr-only" />
+                <div class="p-3 rounded-xl bg-bgMain border border-borderSubtle peer-checked:border-tealPerf peer-checked:bg-tealPerf/10 transition">
+                  <div class="text-xs font-bold text-textMain">Starter Club</div>
+                  <div class="font-mono-num text-sm font-bold text-tealPerf mt-1">490 DH<span class="text-[10px] text-textMuted font-normal">/mois</span></div>
+                  <div class="text-[11px] text-textMuted mt-1">Jusqu'à 150 athlètes</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="plan" checked class="peer sr-only" />
+                <div class="p-3 rounded-xl bg-bgMain border border-borderSubtle peer-checked:border-goldComp peer-checked:bg-goldComp/10 transition relative">
+                  <span class="absolute -top-2 right-2 px-1.5 py-0.5 bg-goldComp text-bgMain text-[9px] font-bold rounded uppercase">Populaire</span>
+                  <div class="text-xs font-bold text-textMain">Pro Performance</div>
+                  <div class="font-mono-num text-sm font-bold text-goldComp mt-1">990 DH<span class="text-[10px] text-textMuted font-normal">/mois</span></div>
+                  <div class="text-[11px] text-textMuted mt-1">Illimité + Suivi Biométrique</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="plan" class="peer sr-only" />
+                <div class="p-3 rounded-xl bg-bgMain border border-borderSubtle peer-checked:border-cyanData peer-checked:bg-cyanData/10 transition">
+                  <div class="text-xs font-bold text-textMain">Multi-Complexes</div>
+                  <div class="font-mono-num text-sm font-bold text-cyanData mt-1">1 890 DH<span class="text-[10px] text-textMuted font-normal">/mois</span></div>
+                  <div class="text-[11px] text-textMuted mt-1">Multi-sites & API</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-textMuted uppercase tracking-wider mb-1.5">Mot de passe</label>
+              <input type="password" required value="Athlispace2026!" class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl px-4 py-2.5 text-sm text-textMain outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-textMuted uppercase tracking-wider mb-1.5">Disciplines principales</label>
+              <input type="text" value="Football, Basket, Natation, Tennis" class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl px-4 py-2.5 text-sm text-textMain outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-goldComp hover:bg-amber-300 text-bgMain font-display font-bold text-sm shadow-gold-glow transition flex items-center justify-center gap-2 mt-2">
+            <span>Initialiser le cockpit Athlispace-X</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </button>
+        </form>
+
+        <p class="text-center text-xs text-textMuted mt-5">
+          Vous avez déjà un compte club ? 
+          <button onclick="navigateTo('login')" class="text-tealPerf font-semibold hover:underline ml-1">Se connecter</button>
+        </p>
+      </div>
+    </div>
+
+    <div class="text-center text-xs text-textMuted font-mono-num">
+      Athlispace-X v2.6 • Conforme RGPD & Loi 09-08 • Devises en Dirhams Marocains (DH)
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN SAAS SHELL (SCREENS 1 TO 8)                                      -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="mobile-sidebar-overlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-bgCard border-r border-borderSubtle flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+      <div>
+        <!-- Brand Logo -->
+        <div class="h-16 px-6 flex items-center justify-between border-b border-borderSubtle">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('dashboard')">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-tealPerf to-cyanData flex items-center justify-center text-bgMain font-display font-bold text-lg shadow-teal-glow">
+              X
+            </div>
+            <div>
+              <div class="font-display font-bold text-lg leading-none tracking-tight text-textMain">Athlispace-<span class="text-tealPerf">X</span></div>
+              <div class="text-[10px] font-mono-num text-textMuted mt-1 tracking-widest uppercase">Atlas Club • Pro</div>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-textMuted hover:text-textMain hover:bg-bgElevated">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Club Status Pill -->
+        <div class="px-4 pt-4 pb-2">
+          <div class="p-3 rounded-xl bg-bgMain/80 border border-borderSubtle flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emeraldOk shadow-[0_0_8px_#10B981]"></span>
+              <div>
+                <div class="text-xs font-semibold text-textMain">Saison 2026 / 2027</div>
+                <div class="text-[11px] font-mono-num text-textMuted">486 Adhérents actifs</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono-num bg-tealPerf/15 text-tealPerf border border-tealPerf/30">LIVE</span>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="px-3 py-2 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)]">
+          <div class="px-3 py-1.5 text-[10px] font-mono-num uppercase tracking-wider text-textMuted">Pilotage & Effectifs</div>
+          
+          <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              <span>Tableau de bord</span>
+            </span>
+          </button>
+
+          <button data-nav="athletes" onclick="navigateTo('athletes')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Adhérents & Athlètes</span>
+            </span>
+            <span class="text-[11px] font-mono-num px-2 py-0.5 rounded-full bg-bgElevated text-textMuted">486</span>
+          </button>
+
+          <button data-nav="subscriptions" onclick="navigateTo('subscriptions')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+              <span>Abonnements</span>
+            </span>
+            <span class="text-[11px] font-mono-num px-1.5 py-0.5 rounded bg-amberWarn/20 text-amberWarn">28</span>
+          </button>
+
+          <button data-nav="finances" onclick="navigateTo('finances')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Paiements & Finances</span>
+            </span>
+          </button>
+
+          <div class="px-3 pt-3 pb-1.5 text-[10px] font-mono-num uppercase tracking-wider text-textMuted">Terrain & Performance</div>
+
+          <button data-nav="calendar" onclick="navigateTo('calendar')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Calendrier & Séances</span>
+            </span>
+          </button>
+
+          <button data-nav="performance" onclick="navigateTo('performance')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Suivi Physique</span>
+            </span>
+            <span class="w-2 h-2 rounded-full bg-cyanData"></span>
+          </button>
+
+          <button data-nav="coaches" onclick="navigateTo('coaches')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>Entraîneurs</span>
+            </span>
+          </button>
+
+          <button data-nav="parents" onclick="navigateTo('parents')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              <span>Espace Parents</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Auth Switcher (Screens 9 & 10) -->
+      <div class="p-4 border-t border-borderSubtle bg-bgMain/40 space-y-2">
+        <div class="text-[10px] font-mono-num uppercase text-textMuted px-1">Écrans Authentification</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="navigateTo('login')" class="py-2 px-2.5 rounded-xl bg-bgElevated hover:border-tealPerf border border-borderSubtle text-xs font-medium text-textMain flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-tealPerf" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+            <span>Connexion</span>
+          </button>
+          <button onclick="navigateTo('register')" class="py-2 px-2.5 rounded-xl bg-bgElevated hover:border-goldComp border border-borderSubtle text-xs font-medium text-goldComp flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+            <span>Inscription</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- TOP STICKY HEADER -->
+      <header class="sticky top-0 z-20 h-16 bg-bgMain/85 backdrop-blur-md border-b border-borderSubtle px-4 sm:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <!-- Mobile Burger -->
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-bgCard border border-borderSubtle text-textMain hover:border-tealPerf">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          
+          <!-- Breadcrumb / Active View Title -->
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="header-page-title" class="font-display font-bold text-base sm:text-lg text-textMain">Tableau de bord</span>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono-num bg-bgCard border border-borderSubtle text-tealPerf">DARK SPORT TECH</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Search & Controls -->
+        <div class="flex items-center gap-2.5 sm:gap-4">
+          <!-- Search input -->
+          <div class="hidden md:flex items-center bg-bgCard border border-borderSubtle focus-within:border-tealPerf rounded-xl px-3 py-1.5 w-64 transition">
+            <svg class="w-4 h-4 text-textMuted mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="global-search" oninput="handleGlobalSearch(this.value)" type="text" placeholder="Rechercher athlète, reçu DH..." class="bg-transparent text-xs text-textMain placeholder-textMuted outline-none w-full" />
+            <span class="text-[10px] font-mono-num text-textMuted bg-bgMain px-1.5 py-0.5 rounded border border-borderSubtle">⌘K</span>
+          </div>
+
+          <!-- Notifications Bell -->
+          <div class="relative">
+            <button onclick="toggleNotifications()" class="p-2.5 rounded-xl bg-bgCard hover:bg-bgElevated border border-borderSubtle text-textMuted hover:text-textMain transition relative">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-goldComp"></span>
+            </button>
+
+            <!-- Notifications Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-bgCard border border-borderSubtle rounded-2xl shadow-2xl p-4 z-50">
+              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-borderSubtle">
+                <span class="font-display font-semibold text-sm">Notifications Club</span>
+                <span class="text-[11px] font-mono-num text-goldComp">3 nouvelles</span>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div class="p-2.5 rounded-xl bg-bgMain border border-borderSubtle/60">
+                  <div class="flex justify-between text-amberWarn font-semibold mb-0.5">
+                    <span>Échéance abonnement</span>
+                    <span class="font-mono-num text-[10px]">Il y a 12m</span>
+                  </div>
+                  <p class="text-textMuted">28 abonnements expirent cette semaine (19 200 DH à recouvrer).</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-bgMain border border-borderSubtle/60">
+                  <div class="flex justify-between text-emeraldOk font-semibold mb-0.5">
+                    <span>Paiement validé</span>
+                    <span class="font-mono-num text-[10px]">Il y a 1h</span>
+                  </div>
+                  <p class="text-textMuted">Règlement de <span class="font-mono-num text-textMain">3 600 DH</span> reçu pour Adam El Idrissi (Pack Annuel).</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-bgMain border border-borderSubtle/60">
+                  <div class="flex justify-between text-cyanData font-semibold mb-0.5">
+                    <span>Alerte charge physique</span>
+                    <span class="font-mono-num text-[10px]">Hier</span>
+                  </div>
+                  <p class="text-textMuted">Ratio charge aiguë élevé détecté sur le groupe U17 Football.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Pill -->
+          <div class="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-borderSubtle">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-tealPerf/30 to-goldComp/30 border border-tealPerf/50 flex items-center justify-center font-display font-bold text-xs text-tealPerf">
+              YB
+            </div>
+            <div class="hidden sm:block text-left">
+              <div id="user-role-name" class="text-xs font-semibold text-textMain leading-tight">Youssef Benali</div>
+              <div class="text-[10px] font-mono-num text-tealPerf">Directeur Sportif</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DYNAMIC VIEWPORT FOR SCREENS 1 TO 8 -->
+      <main id="viewport" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 1: DASHBOARD PRINCIPAL                                   -->
+        <!-- =============================================================== -->
+        <section id="view-dashboard" class="space-y-6 view-animate">
+          
+          <!-- Welcome Tactical Banner -->
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6 tactical-grid relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-tealPerf/10 to-transparent pointer-events-none"></div>
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-bgMain border border-borderSubtle text-[11px] font-mono-num text-tealPerf mb-2">
+                <span>● COCKPIT OPÉRATIONNEL</span>
+                <span class="text-textMuted">|</span>
+                <span>ATLAS ATHLETIC CLUB</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-bold text-textMain tracking-tight">Bonjour, Direction Sportive</h1>
+              <p class="text-sm text-textMuted mt-1">Synthèse temps réel des effectifs, de la trésorerie en DH et du planning terrain.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 z-10">
+              <button onclick="openAddAthleteModal()" class="px-4 py-2.5 rounded-xl bg-goldComp hover:bg-amber-300 text-bgMain font-display font-bold text-xs sm:text-sm shadow-gold-glow transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Nouvel adhérent</span>
+              </button>
+              <button onclick="navigateTo('finances')" class="px-4 py-2.5 rounded-xl bg-bgElevated hover:border-tealPerf border border-borderSubtle text-textMain font-medium text-xs sm:text-sm transition flex items-center gap-2">
+                <svg class="w-4 h-4 text-tealPerf" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Encaisser un paiement</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 ASYMMETRIC KPI CARDS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            
+            <!-- KPI 1: Total Adhérents -->
+            <div class="bg-bgCard hover:bg-bgElevated/70 border border-borderSubtle rounded-2xl p-5 shadow-card transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono-num uppercase tracking-wider text-textMuted">Total Adhérents</span>
+                <div class="w-9 h-9 rounded-xl bg-tealPerf/15 border border-tealPerf/30 flex items-center justify-center text-tealPerf group-hover:scale-105 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-3">
+                <span id="kpi-total-athletes" class="font-mono-num text-3xl font-bold text-textMain">486</span>
+                <span class="text-xs font-mono-num px-2 py-0.5 rounded-md bg-emeraldOk/15 text-emeraldOk">+24 ce mois</span>
+              </div>
+              <div class="mt-3 pt-3 border-t border-borderSubtle/60 flex items-center justify-between text-xs text-textMuted">
+                <span>Taux de remplissage</span>
+                <span class="font-mono-num text-tealPerf font-semibold">88.4%</span>
+              </div>
+            </div>
+
+            <!-- KPI 2: Abonnements Actifs & Expirés -->
+            <div class="bg-bgCard hover:bg-bgElevated/70 border border-borderSubtle rounded-2xl p-5 shadow-card transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono-num uppercase tracking-wider text-textMuted">Abonnements</span>
+                <div class="w-9 h-9 rounded-xl bg-cyanData/15 border border-cyanData/30 flex items-center justify-center text-cyanData group-hover:scale-105 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center gap-3">
+                <div>
+                  <span class="font-mono-num text-3xl font-bold text-emeraldOk">412</span>
+                  <span class="text-xs text-textMuted ml-1">Actifs</span>
+                </div>
+                <span class="text-borderSubtle">|</span>
+                <div>
+                  <span class="font-mono-num text-xl font-bold text-coralErr">28</span>
+                  <span class="text-xs text-textMuted ml-1">Expirés</span>
+                </div>
+              </div>
+              <div class="mt-3 pt-3 border-t border-borderSubtle/60">
+                <div class="w-full h-1.5 bg-bgMain rounded-full overflow-hidden flex">
+                  <div class="bg-emeraldOk h-full" style="width: 85%"></div>
+                  <div class="bg-amberWarn h-full" style="width: 9%"></div>
+                  <div class="bg-coralErr h-full" style="width: 6%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI 3: Revenus Mensuels en DH (Highlighted with Gold Competition accent) -->
+            <div class="bg-gradient-to-br from-bgCard to-[#23262E] hover:bg-bgElevated/70 border border-goldComp/40 rounded-2xl p-5 shadow-card transition group relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono-num uppercase tracking-wider text-goldComp">Revenus Mensuels</span>
+                <div class="w-9 h-9 rounded-xl bg-goldComp/15 border border-goldComp/40 flex items-center justify-center text-goldComp group-hover:scale-105 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-monthly-rev" class="font-mono-num text-3xl font-bold text-textMain">148 500</span>
+                <span class="font-mono-num text-sm font-bold text-goldComp">DH</span>
+              </div>
+              <div class="mt-3 pt-3 border-t border-borderSubtle/60 flex items-center justify-between text-xs">
+                <span class="text-emeraldOk font-mono-num">+14.2% vs mois dernier</span>
+                <span class="text-textMuted font-mono-num">Obj: 150k</span>
+              </div>
+            </div>
+
+            <!-- KPI 4: Paiements en attente -->
+            <div class="bg-bgCard hover:bg-bgElevated/70 border border-borderSubtle rounded-2xl p-5 shadow-card transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono-num uppercase tracking-wider text-textMuted">Paiements en attente</span>
+                <div class="w-9 h-9 rounded-xl bg-amberWarn/15 border border-amberWarn/30 flex items-center justify-center text-amberWarn group-hover:scale-105 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="font-mono-num text-3xl font-bold text-amberWarn">19 200</span>
+                <span class="font-mono-num text-sm font-bold text-textMuted">DH</span>
+              </div>
+              <div class="mt-3 pt-3 border-t border-borderSubtle/60 flex items-center justify-between text-xs">
+                <span class="text-textMuted">16 dossiers à régulariser</span>
+                <button onclick="showToast('Relance SMS & WhatsApp envoyée aux 16 adhérents en attente.', 'success')" class="text-goldComp hover:underline font-medium">Relancer →</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- CHARTS ROW (REVENUES 6 MONTHS + DISCIPLINE BREAKDOWN) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Revenue Evolution Chart (2 cols) -->
+            <div class="lg:col-span-2 bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-card">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                <div>
+                  <h2 class="font-display font-bold text-lg text-textMain">Évolution des Revenus (DH)</h2>
+                  <p class="text-xs text-textMuted">Encaissements mensuels cotisations & stages — 6 derniers mois</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 text-xs text-textMuted">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-tealPerf"></span> Encaissé
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 text-xs text-textMuted ml-2">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-goldComp"></span> Mois en cours
+                  </span>
+                </div>
+              </div>
+
+              <!-- Interactive Custom Bar Visualization -->
+              <div class="h-56 flex items-end justify-between gap-3 sm:gap-6 pt-6 pb-2 px-2 border-b border-borderSubtle relative">
+                <!-- Horizontal grid lines -->
+                <div class="absolute inset-x-0 top-6 border-b border-dashed border-borderSubtle/50 text-[10px] font-mono-num text-textMuted">160k DH</div>
+                <div class="absolute inset-x-0 top-1/2 border-b border-dashed border-borderSubtle/50 text-[10px] font-mono-num text-textMuted">80k DH</div>
+
+                <!-- Month Bars -->
+                <div class="flex-1 flex flex-col items-center gap-2 z-10 group cursor-pointer" onclick="showToast('Juillet 2026 : 112 400 DH encaissés (Stage Été)', 'info')">
+                  <span class="text-[11px] font-mono-num text-textMuted group-hover:text-tealPerf transition">112.4k</span>
+                  <div class="w-full max-w-[44px] h-28 rounded-t-xl bg-tealPerf/35 group-hover:bg-tealPerf border-t-2 border-tealPerf chart-bar"></div>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 z-10 group cursor-pointer" onclick="showToast('Août 2026 : 98 000 DH encaissés', 'info')">
+                  <span class="text-[11px] font-mono-num text-textMuted group-hover:text-tealPerf transition">98.0k</span>
+                  <div class="w-full max-w-[44px] h-24 rounded-t-xl bg-tealPerf/35 group-hover:bg-tealPerf border-t-2 border-tealPerf chart-bar"></div>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 z-10 group cursor-pointer" onclick="showToast('Septembre 2026 : 164 200 DH (Rentrée Sportive)', 'info')">
+                  <span class="text-[11px] font-mono-num text-textMuted group-hover:text-tealPerf transition">164.2k</span>
+                  <div class="w-full max-w-[44px] h-44 rounded-t-xl bg-tealPerf/45 group-hover:bg-tealPerf border-t-2 border-tealPerf chart-bar"></div>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 z-10 group cursor-pointer" onclick="showToast('Octobre 2026 : 135 800 DH encaissés', 'info')">
+                  <span class="text-[11px] font-mono-num text-textMuted group-hover:text-tealPerf transition">135.8k</span>
+                  <div class="w-full max-w-[44px] h-36 rounded-t-xl bg-tealPerf/35 group-hover:bg-tealPerf border-t-2 border-tealPerf chart-bar"></div>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 z-10 group cursor-pointer" onclick="showToast('Novembre 2026 : 130 100 DH encaissés', 'info')">
+                  <span class="text-[11px] font-mono-num text-textMuted group-hover:text-tealPerf transition">130.1k</span>
+                  <div class="w-full max-w-[44px] h-32 rounded-t-xl bg-tealPerf/35 group-hover:bg-tealPerf border-t-2 border-tealPerf chart-bar"></div>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-2 z-10 group cursor-pointer" onclick="showToast('Décembre 2026 : 148 500 DH (+14.2%)', 'success')">
+                  <span class="text-[11px] font-mono-num font-bold text-goldComp">148.5k</span>
+                  <div class="w-full max-w-[44px] h-40 rounded-t-xl bg-gradient-to-t from-goldComp/40 to-goldComp border-t-2 border-white shadow-gold-glow chart-bar"></div>
+                </div>
+              </div>
+              <div class="flex justify-between px-2 pt-2 text-xs font-mono-num text-textMuted">
+                <span class="flex-1 text-center">JUIL</span>
+                <span class="flex-1 text-center">AOÛT</span>
+                <span class="flex-1 text-center">SEPT</span>
+                <span class="flex-1 text-center">OCT</span>
+                <span class="flex-1 text-center">NOV</span>
+                <span class="flex-1 text-center text-goldComp font-bold">DÉC</span>
+              </div>
+            </div>
+
+            <!-- Disciplines Distribution Card (1 col) -->
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-card flex flex-col justify-between">
+              <div>
+                <h2 class="font-display font-bold text-lg text-textMain">Répartition par Discipline</h2>
+                <p class="text-xs text-textMuted mt-0.5">486 athlètes inscrits sur 4 pôles</p>
+              </div>
+
+              <div class="space-y-4 my-5">
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="font-medium text-textMain flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-tealPerf"></span> Football Académie</span>
+                    <span class="font-mono-num text-textMuted">210 (43%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-bgMain rounded-full overflow-hidden">
+                    <div class="bg-tealPerf h-full rounded-full" style="width: 43%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="font-medium text-textMain flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-goldComp"></span> Basketball Performance</span>
+                    <span class="font-mono-num text-textMuted">118 (24%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-bgMain rounded-full overflow-hidden">
+                    <div class="bg-goldComp h-full rounded-full" style="width: 24%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="font-medium text-textMain flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyanData"></span> Natation & Aquatique</span>
+                    <span class="font-mono-num text-textMuted">96 (20%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-bgMain rounded-full overflow-hidden">
+                    <div class="bg-cyanData h-full rounded-full" style="width: 20%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="font-medium text-textMain flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emeraldOk"></span> Tennis & Padel</span>
+                    <span class="font-mono-num text-textMuted">62 (13%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-bgMain rounded-full overflow-hidden">
+                    <div class="bg-emeraldOk h-full rounded-full" style="width: 13%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-bgMain border border-borderSubtle flex items-center justify-between text-xs">
+                <span class="text-textMuted">Discipline + rentable :</span>
+                <span class="font-mono-num font-bold text-tealPerf">Football (68 400 DH)</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BOTTOM ROW: UPCOMING SESSIONS, RECENT ATHLETES & RECENT ACTIVITY -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Prochains entraînements -->
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-base text-textMain">Prochains Entraînements</h3>
+                <button onclick="navigateTo('calendar')" class="text-xs text-tealPerf hover:underline">Planning →</button>
+              </div>
+              <div class="space-y-3">
+                <div class="p-3 rounded-xl bg-bgMain border-l-4 border-tealPerf flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-textMain">U17 Élite Football — Tactique</div>
+                    <div class="text-[11px] text-textMuted mt-0.5">Terrain Synthétique A • Coach Karim</div>
+                  </div>
+                  <span class="font-mono-num text-xs font-semibold text-tealPerf bg-tealPerf/10 px-2 py-1 rounded">16:30</span>
+                </div>
+                <div class="p-3 rounded-xl bg-bgMain border-l-4 border-goldComp flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-textMain">Seniors Basketball — Shoot & Transition</div>
+                    <div class="text-[11px] text-textMuted mt-0.5">Salle Omnisports • Coach Salma</div>
+                  </div>
+                  <span class="font-mono-num text-xs font-semibold text-goldComp bg-goldComp/10 px-2 py-1 rounded">18:00</span>
+                </div>
+                <div class="p-3 rounded-xl bg-bgMain border-l-4 border-cyanData flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-textMain">Natation Compétition — VMA Bassin</div>
+                    <div class="text-[11px] text-textMuted mt-0.5">Bassin 25m • Coach Mehdi</div>
+                  </div>
+                  <span class="font-mono-num text-xs font-semibold text-cyanData bg-cyanData/10 px-2 py-1 rounded">19:15</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Derniers adhérents inscrits -->
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-base text-textMain">Derniers Adhérents</h3>
+                <button onclick="navigateTo('athletes')" class="text-xs text-tealPerf hover:underline">Voir tout →</button>
+              </div>
+              <div id="dashboard-recent-athletes" class="space-y-3">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Activités récentes -->
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-base text-textMain">Activités Récentes</h3>
+                <span class="w-2 h-2 rounded-full bg-emeraldOk animate-ping"></span>
+              </div>
+              <div class="space-y-3.5 text-xs">
+                <div class="flex items-start gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-emeraldOk/15 text-emeraldOk flex items-center justify-center shrink-0 mt-0.5 font-mono-num font-bold">DH</div>
+                  <div>
+                    <p class="text-textMain"><span class="font-semibold">Rayan Tazi</span> a réglé sa cotisation trimestrielle (<span class="font-mono-num text-emeraldOk">1 350 DH</span>).</p>
+                    <span class="text-[10px] font-mono-num text-textMuted">Aujourd'hui, 14:18</span>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-cyanData/15 text-cyanData flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  </div>
+                  <div>
+                    <p class="text-textMain">Test VMA enregistré pour <span class="font-semibold">Lina Berrada</span> : <span class="font-mono-num text-cyanData">17.8 km/h</span> (+0.6).</p>
+                    <span class="text-[10px] font-mono-num text-textMuted">Aujourd'hui, 11:45</span>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-amberWarn/15 text-amberWarn flex items-center justify-center shrink-0 mt-0.5">!</div>
+                  <div>
+                    <p class="text-textMain">Rappel automatique envoyé à <span class="font-semibold">Omar Chraibi</span> (échéance demain).</p>
+                    <span class="text-[10px] font-mono-num text-textMuted">Hier, 18:30</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 2: GESTION DES ADHÉRENTS / ATHLÈTES                      -->
+        <!-- =============================================================== -->
+        <section id="view-athletes" class="hidden space-y-6 view-animate">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-textMain">Adhérents & Athlètes</h1>
+              <p class="text-sm text-textMuted">Base licenciés du club, statuts médicaux et abonnements actifs.</p>
+            </div>
+            <button onclick="openAddAthleteModal()" class="px-4 py-2.5 rounded-xl bg-goldComp hover:bg-amber-300 text-bgMain font-display font-bold text-sm shadow-gold-glow transition flex items-center gap-2 self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Ajouter un athlète</span>
+            </button>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col md:flex-row gap-3 justify-between">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-textMuted absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="athlete-search-input" oninput="renderAthletesTable()" type="text" placeholder="Filtrer par nom, matricule ou ville..." class="w-full bg-bgMain border border-borderSubtle focus:border-tealPerf rounded-xl pl-10 pr-4 py-2 text-sm text-textMain outline-none" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="athlete-filter-discipline" onchange="renderAthletesTable()" class="bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2 text-xs font-medium text-textMain outline-none">
+                <option value="ALL">Toutes disciplines</option>
+                <option value="Football">Football</option>
+                <option value="Basketball">Basketball</option>
+                <option value="Natation">Natation</option>
+                <option value="Tennis">Tennis</option>
+              </select>
+              <select id="athlete-filter-status" onchange="renderAthletesTable()" class="bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2 text-xs font-medium text-textMain outline-none">
+                <option value="ALL">Tous statuts</option>
+                <option value="Actif">Actif</option>
+                <option value="Expire bientôt">Expire bientôt</option>
+                <option value="Expiré">Expiré</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Athletes Table -->
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-borderSubtle bg-bgMain/60 text-[11px] font-mono-num uppercase tracking-wider text-textMuted">
+                    <th class="py-3.5 px-5">Athlète</th>
+                    <th class="py-3.5 px-4">Discipline & Catégorie</th>
+                    <th class="py-3.5 px-4">Formule</th>
+                    <th class="py-3.5 px-4">Indice Forme</th>
+                    <th class="py-3.5 px-4">Statut</th>
+                    <th class="py-3.5 px-5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="athletes-table-body" class="divide-y divide-borderSubtle/60 text-sm">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 3: GESTION DES ABONNEMENTS                               -->
+        <!-- =============================================================== -->
+        <section id="view-subscriptions" class="hidden space-y-6 view-animate">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-textMain">Gestion des Abonnements</h1>
+              <p class="text-sm text-textMuted">Offres tarifaires en Dirhams (DH), renouvellements et relances automatiques.</p>
+            </div>
+            <button onclick="showToast('Nouvelle offre promotionnelle créée avec succès.', 'success')" class="px-4 py-2.5 rounded-xl bg-tealPerf text-bgMain font-display font-bold text-sm transition flex items-center gap-2 self-start">
+              <span>+ Créer une formule</span>
+            </button>
+          </div>
+
+          <!-- 4 Pricing / Plan Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-md bg-bgElevated text-xs font-mono-num text-textMuted">MENSUEL</span>
+                  <span class="text-xs font-mono-num text-tealPerf">124 inscrits</span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-textMain mt-3">Pass Liberté</h3>
+                <div class="font-mono-num text-2xl font-bold text-textMain mt-2">450 <span class="text-sm text-goldComp">DH/mois</span></div>
+                <p class="text-xs text-textMuted mt-2">Accès 3 séances/semaine, assurance incluse, sans engagement.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-borderSubtle flex justify-between text-xs font-mono-num">
+                <span class="text-textMuted">Revenu mensuel</span>
+                <span class="text-textMain font-semibold">55 800 DH</span>
+              </div>
+            </div>
+
+            <div class="bg-bgCard border border-tealPerf/50 rounded-2xl p-5 flex flex-col justify-between relative">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-md bg-tealPerf/15 text-xs font-mono-num text-tealPerf">TRIMESTRIEL</span>
+                  <span class="text-xs font-mono-num text-tealPerf">168 inscrits</span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-textMain mt-3">Pack Évolution</h3>
+                <div class="font-mono-num text-2xl font-bold text-textMain mt-2">1 200 <span class="text-sm text-goldComp">DH/trim.</span></div>
+                <p class="text-xs text-textMuted mt-2">Entraînements illimités + bilan physique trimestriel.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-borderSubtle flex justify-between text-xs font-mono-num">
+                <span class="text-textMuted">Économie</span>
+                <span class="text-emeraldOk font-semibold">-11% (400 DH/m)</span>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-b from-[#232730] to-bgCard border border-goldComp/50 rounded-2xl p-5 flex flex-col justify-between shadow-card">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-md bg-goldComp text-bgMain font-bold text-xs font-mono-num">ANNUEL VIP</span>
+                  <span class="text-xs font-mono-num text-goldComp">112 inscrits</span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-textMain mt-3">Élite Performance</h3>
+                <div class="font-mono-num text-2xl font-bold text-goldComp mt-2">3 900 <span class="text-sm text-textMain">DH/an</span></div>
+                <p class="text-xs text-textMuted mt-2">Kit équipement officiel + suivi biométrique complet + tournois.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-borderSubtle flex justify-between text-xs font-mono-num">
+                <span class="text-textMuted">Rétention</span>
+                <span class="text-goldComp font-semibold">94.5%</span>
+              </div>
+            </div>
+
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-md bg-cyanData/15 text-xs font-mono-num text-cyanData">ACADÉMIE U15</span>
+                  <span class="text-xs font-mono-num text-cyanData">82 inscrits</span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-textMain mt-3">École des Champions</h3>
+                <div class="font-mono-num text-2xl font-bold text-textMain mt-2">350 <span class="text-sm text-goldComp">DH/mois</span></div>
+                <p class="text-xs text-textMuted mt-2">Mercredi & Week-end, encadrement diplômé, portail parents.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-borderSubtle flex justify-between text-xs font-mono-num">
+                <span class="text-textMuted">Tarif fratrie</span>
+                <span class="text-cyanData font-semibold">-15% 2e enfant</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expiring Soon Alert Table -->
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="font-display font-bold text-lg text-textMain">Renouvellements prioritaires (J-7)</h2>
+                <p class="text-xs text-textMuted">Adhérents dont l'abonnement arrive à échéance prochainement</p>
+              </div>
+              <button onclick="showToast('Campagne WhatsApp envoyée aux 4 adhérents prioritaires.', 'success')" class="px-3.5 py-2 rounded-xl bg-amberWarn/15 hover:bg-amberWarn/25 border border-amberWarn/40 text-amberWarn text-xs font-semibold transition self-start">
+                Relancer tout le lot (WhatsApp / SMS)
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-bgMain border border-borderSubtle flex items-center justify-between">
+                <div>
+                  <div class="text-sm font-semibold text-textMain">Mehdi Alaoui — Football U19</div>
+                  <div class="text-xs text-textMuted">Pack Évolution • Expire dans <span class="text-amberWarn font-mono-num font-bold">2 jours</span></div>
+                </div>
+                <button onclick="showToast('Lien de paiement envoyé à Mehdi Alaoui (1 200 DH).', 'success')" class="px-3 py-1.5 rounded-lg bg-bgElevated hover:border-goldComp border border-borderSubtle text-xs font-mono-num text-goldComp">1 200 DH • Relancer</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-bgMain border border-borderSubtle flex items-center justify-between">
+                <div>
+                  <div class="text-sm font-semibold text-textMain">Inès Benjelloun — Tennis</div>
+                  <div class="text-xs text-textMuted">Élite Performance • Expire dans <span class="text-amberWarn font-mono-num font-bold">4 jours</span></div>
+                </div>
+                <button onclick="showToast('Lien de paiement envoyé à Inès Benjelloun (3 900 DH).', 'success')" class="px-3 py-1.5 rounded-lg bg-bgElevated hover:border-goldComp border border-borderSubtle text-xs font-mono-num text-goldComp">3 900 DH • Relancer</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 4: GESTION DES PAIEMENTS & FINANCES                      -->
+        <!-- =============================================================== -->
+        <section id="view-finances" class="hidden space-y-6 view-animate">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-textMain">Paiements & Finances (DH)</h1>
+              <p class="text-sm text-textMuted">Suivi de trésorerie, encaissements cotisations et facturation.</p>
+            </div>
+            <button onclick="openPaymentModal()" class="px-4 py-2.5 rounded-xl bg-goldComp hover:bg-amber-300 text-bgMain font-display font-bold text-sm shadow-gold-glow transition flex items-center gap-2 self-start">
+              <span>+ Enregistrer un règlement</span>
+            </button>
+          </div>
+
+          <!-- 3 Financial KPIs -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-bgCard border border-emeraldOk/30 rounded-2xl p-5">
+              <span class="text-xs font-mono-num uppercase text-textMuted">Encaissé (Décembre)</span>
+              <div class="font-mono-num text-3xl font-bold text-emeraldOk mt-2">148 500 DH</div>
+              <div class="text-xs text-textMuted mt-2">Virements: 58% • Espèces: 27% • Carte/CMI: 15%</div>
+            </div>
+            <div class="bg-bgCard border border-amberWarn/30 rounded-2xl p-5">
+              <span class="text-xs font-mono-num uppercase text-textMuted">Reste à recouvrer</span>
+              <div class="font-mono-num text-3xl font-bold text-amberWarn mt-2">19 200 DH</div>
+              <div class="text-xs text-textMuted mt-2">Dont 6 400 DH en retard supérieur à 15 jours</div>
+            </div>
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5">
+              <span class="text-xs font-mono-num uppercase text-textMuted">Marge Nette Mensuelle</span>
+              <div class="font-mono-num text-3xl font-bold text-tealPerf mt-2">+84 300 DH</div>
+              <div class="text-xs text-textMuted mt-2">Après salaires staff & entretien terrains (64 200 DH)</div>
+            </div>
+          </div>
+
+          <!-- Transactions Table -->
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl shadow-card overflow-hidden">
+            <div class="p-5 border-b border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 class="font-display font-bold text-base text-textMain">Journal des Transactions Récentes</h2>
+              <span class="text-xs font-mono-num text-textMuted">Devise officielle : Dirham Marocain (MAD / DH)</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-borderSubtle bg-bgMain/60 text-[11px] font-mono-num uppercase text-textMuted">
+                    <th class="py-3.5 px-5">Réf. Reçu</th>
+                    <th class="py-3.5 px-4">Adhérent</th>
+                    <th class="py-3.5 px-4">Motif / Formule</th>
+                    <th class="py-3.5 px-4">Mode</th>
+                    <th class="py-3.5 px-4">Montant</th>
+                    <th class="py-3.5 px-4">Statut</th>
+                    <th class="py-3.5 px-5 text-right">Reçu</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-table-body" class="divide-y divide-borderSubtle/60 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 5: CALENDRIER DES ENTRAÎNEMENTS & ÉVÉNEMENTS             -->
+        <!-- =============================================================== -->
+        <section id="view-calendar" class="hidden space-y-6 view-animate">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-textMain">Calendrier & Occupation des Terrains</h1>
+              <p class="text-sm text-textMuted">Semaine du 7 au 13 Décembre 2026 • Planification multi-disciplines.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="filterCalendar('ALL')" class="px-3 py-1.5 rounded-xl bg-tealPerf text-bgMain text-xs font-bold">Tout</button>
+              <button onclick="filterCalendar('Football')" class="px-3 py-1.5 rounded-xl bg-bgCard border border-borderSubtle hover:border-tealPerf text-xs">Football</button>
+              <button onclick="filterCalendar('Basketball')" class="px-3 py-1.5 rounded-xl bg-bgCard border border-borderSubtle hover:border-goldComp text-xs">Basketball</button>
+              <button onclick="filterCalendar('Natation')" class="px-3 py-1.5 rounded-xl bg-bgCard border border-borderSubtle hover:border-cyanData text-xs">Natation</button>
+            </div>
+          </div>
+
+          <div id="calendar-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 6: SUIVI PHYSIQUE DES ATHLÈTES                           -->
+        <!-- =============================================================== -->
+        <section id="view-performance" class="hidden space-y-6 view-animate">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-mono-num text-cyanData mb-1">
+                <span>● TÉLÉMÉTRIE & BIOMÉTRIE</span>
+              </div>
+              <h1 class="text-2xl font-bold text-textMain">Suivi Physique & Charge Athlétique</h1>
+            </div>
+            <select id="perf-athlete-select" onchange="updatePerformanceProfile(this.value)" class="bg-bgCard border border-cyanData/50 rounded-xl px-4 py-2.5 text-sm font-semibold text-textMain outline-none">
+              <option value="0">Adam El Idrissi — Football U17 (Milieu)</option>
+              <option value="1">Lina Berrada — Natation (200m Nage Libre)</option>
+              <option value="2">Sami Kabbaj — Basketball Seniors (Meneur)</option>
+            </select>
+          </div>
+
+          <!-- Biometric Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4">
+              <span class="text-[11px] font-mono-num text-textMuted uppercase">VMA Actuelle</span>
+              <div id="perf-vma" class="font-mono-num text-2xl sm:text-3xl font-bold text-cyanData mt-1">18.4 <span class="text-xs text-textMuted">km/h</span></div>
+              <span class="text-[11px] text-emeraldOk font-mono-num">+0.8 km/h ce trimestre</span>
+            </div>
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4">
+              <span class="text-[11px] font-mono-num text-textMuted uppercase">Indice de Forme</span>
+              <div id="perf-readiness" class="font-mono-num text-2xl sm:text-3xl font-bold text-emeraldOk mt-1">92<span class="text-sm">/100</span></div>
+              <span class="text-[11px] text-textMuted">Optimal pour compétition</span>
+            </div>
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4">
+              <span class="text-[11px] font-mono-num text-textMuted uppercase">Ratio Charge Aiguë</span>
+              <div id="perf-acwr" class="font-mono-num text-2xl sm:text-3xl font-bold text-tealPerf mt-1">1.12</div>
+              <span class="text-[11px] text-tealPerf font-mono-num">Zone idéale (0.8 - 1.3)</span>
+            </div>
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4">
+              <span class="text-[11px] font-mono-num text-textMuted uppercase">FC Repos / Récup</span>
+              <div id="perf-hr" class="font-mono-num text-2xl sm:text-3xl font-bold text-goldComp mt-1">52 <span class="text-xs text-textMuted">bpm</span></div>
+              <span class="text-[11px] text-textMuted">Sommeil: 8h15 moy.</span>
+            </div>
+          </div>
+
+          <!-- Physical Attributes Breakdown + Coach Notes -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-bgCard border border-borderSubtle rounded-2xl p-6 space-y-4">
+              <h3 class="font-display font-bold text-lg text-textMain">Profil Athlétique & Tests Terrain</h3>
+              <div id="perf-bars-container" class="space-y-4">
+                <!-- Dynamic bars -->
+              </div>
+            </div>
+
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-bold text-lg text-textMain mb-3">Rapport Préparateur Physique</h3>
+                <div id="perf-coach-note" class="p-4 rounded-xl bg-bgMain border border-borderSubtle text-xs leading-relaxed text-textMuted">
+                  <!-- Dynamic note -->
+                </div>
+              </div>
+              <button onclick="showToast('Bilan biométrique PDF généré et partagé à l\'athlète.', 'success')" class="mt-4 w-full py-2.5 rounded-xl bg-cyanData/15 hover:bg-cyanData/25 border border-cyanData/40 text-cyanData font-semibold text-xs transition">
+                Exporter la fiche biométrique (PDF)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 7: ESPACE PARENTS                                        -->
+        <!-- =============================================================== -->
+        <section id="view-parents" class="hidden space-y-6 view-animate">
+          <div class="bg-gradient-to-r from-bgCard to-[#1E2633] border border-cyanData/30 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-md bg-cyanData/15 text-cyanData font-mono-num text-xs">PORTAIL FAMILLE • ACCÈS PARENT</span>
+              <h1 class="text-2xl font-bold text-textMain mt-2">Bienvenue, Famille El Idrissi</h1>
+              <p class="text-sm text-textMuted">Suivez la scolarité sportive, la présence et les cotisations de vos enfants.</p>
+            </div>
+            <button onclick="showToast('Attestation d\'inscription & assurance téléchargée.', 'success')" class="px-4 py-2.5 rounded-xl bg-tealPerf text-bgMain font-display font-bold text-xs sm:text-sm transition self-start">
+              Télécharger Attestation Club
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Child 1 Card -->
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-tealPerf/20 border border-tealPerf flex items-center justify-center font-display font-bold text-tealPerf">AE</div>
+                  <div>
+                    <h3 class="font-display font-bold text-lg text-textMain">Adam El Idrissi (16 ans)</h3>
+                    <span class="text-xs text-tealPerf">Football Académie U17 • Groupe Élite</span>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emeraldOk/15 text-emeraldOk text-xs font-mono-num">À jour (3 900 DH)</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-bgMain">
+                  <div class="font-mono-num text-lg font-bold text-textMain">96%</div>
+                  <div class="text-[11px] text-textMuted">Assiduité</div>
+                </div>
+                <div class="p-3 rounded-xl bg-bgMain">
+                  <div class="font-mono-num text-lg font-bold text-cyanData">92/100</div>
+                  <div class="text-[11px] text-textMuted">Forme</div>
+                </div>
+                <div class="p-3 rounded-xl bg-bgMain">
+                  <div class="font-mono-num text-lg font-bold text-goldComp">Samedi</div>
+                  <div class="text-[11px] text-textMuted">Match 10h00</div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-bgMain border border-borderSubtle text-xs">
+                <div class="font-semibold text-tealPerf mb-1">Message de Coach Karim :</div>
+                <p class="text-textMuted">"Excellente implication d'Adam cette semaine sur les transitions défensives. Convoqué pour le match amical de samedi à 10h00."</p>
+              </div>
+            </div>
+
+            <!-- Child 2 Card -->
+            <div class="bg-bgCard border border-borderSubtle rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-goldComp/20 border border-goldComp flex items-center justify-center font-display font-bold text-goldComp">SE</div>
+                  <div>
+                    <h3 class="font-display font-bold text-lg text-textMain">Sara El Idrissi (11 ans)</h3>
+                    <span class="text-xs text-goldComp">Natation École des Champions</span>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amberWarn/15 text-amberWarn text-xs font-mono-num">Échéance : 350 DH</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-bgMain">
+                  <div class="font-mono-num text-lg font-bold text-textMain">91%</div>
+                  <div class="text-[11px] text-textMuted">Assiduité</div>
+                </div>
+                <div class="p-3 rounded-xl bg-bgMain">
+                  <div class="font-mono-num text-lg font-bold text-emeraldOk">Niveau 3</div>
+                  <div class="text-[11px] text-textMuted">Crawl / Dos</div>
+                </div>
+                <div class="p-3 rounded-xl bg-bgMain">
+                  <div class="font-mono-num text-lg font-bold text-tealPerf">Mercredi</div>
+                  <div class="text-[11px] text-textMuted">Bassin 15h00</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-amberWarn/10 border border-amberWarn/30">
+                <div class="text-xs">
+                  <span class="font-semibold text-amberWarn block">Cotisation Décembre (Tarif fratrie -15%)</span>
+                  <span class="text-textMuted">Montant net : <strong class="font-mono-num text-textMain">297.50 DH</strong></span>
+                </div>
+                <button onclick="showToast('Redirection vers le paiement sécurisé CMI (297.50 DH)...', 'success')" class="px-3.5 py-2 rounded-xl bg-goldComp text-bgMain font-display font-bold text-xs">Régler en ligne</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 8: GESTION DES ENTRAÎNEURS                               -->
+        <!-- =============================================================== -->
+        <section id="view-coaches" class="hidden space-y-6 view-animate">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-textMain">Staff Technique & Entraîneurs</h1>
+              <p class="text-sm text-textMuted">Équipe d'encadrement diplômée, volume horaire et groupes assignés.</p>
+            </div>
+            <button onclick="showToast('Invitation envoyée au nouvel entraîneur.', 'success')" class="px-4 py-2.5 rounded-xl bg-tealPerf text-bgMain font-display font-bold text-sm transition self-start">
+              + Ajouter un coach
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Coach 1 -->
+            <div class="bg-bgCard border border-borderSubtle hover:border-tealPerf/60 rounded-2xl p-5 transition space-y-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-tealPerf/20 text-tealPerf font-display font-bold flex items-center justify-center text-lg">KM</div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-textMain">Karim Mansouri</h3>
+                  <span class="text-xs text-tealPerf font-medium">Responsable Pôle Football • Licence CAF A</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="p-2.5 rounded-xl bg-bgMain">
+                  <span class="text-textMuted block">Groupes</span>
+                  <span class="font-semibold text-textMain">U15, U17 Élite</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-bgMain">
+                  <span class="text-textMuted block">Volume hebdo</span>
+                  <span class="font-mono-num font-semibold text-goldComp">22h / sem</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-2 border-t border-borderSubtle">
+                <span class="text-textMuted">Taux présence groupes</span>
+                <span class="font-mono-num font-bold text-emeraldOk">94.2%</span>
+              </div>
+            </div>
+
+            <!-- Coach 2 -->
+            <div class="bg-bgCard border border-borderSubtle hover:border-goldComp/60 rounded-2xl p-5 transition space-y-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-goldComp/20 text-goldComp font-display font-bold flex items-center justify-center text-lg">SB</div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-textMain">Salma Bennani</h3>
+                  <span class="text-xs text-goldComp font-medium">Head Coach Basketball • Diplôme FIBA</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="p-2.5 rounded-xl bg-bgMain">
+                  <span class="text-textMuted block">Groupes</span>
+                  <span class="font-semibold text-textMain">U18 & Seniors</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-bgMain">
+                  <span class="text-textMuted block">Volume hebdo</span>
+                  <span class="font-mono-num font-semibold text-goldComp">18h / sem</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-2 border-t border-borderSubtle">
+                <span class="text-textMuted">Taux présence groupes</span>
+                <span class="font-mono-num font-bold text-emeraldOk">91.8%</span>
+              </div>
+            </div>
+
+            <!-- Coach 3 -->
+            <div class="bg-bgCard border border-borderSubtle hover:border-cyanData/60 rounded-2xl p-5 transition space-y-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-cyanData/20 text-cyanData font-display font-bold flex items-center justify-center text-lg">MZ</div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-textMain">Mehdi Ziani</h3>
+                  <span class="text-xs text-cyanData font-medium">Directeur Aquatique & Prépa Physique</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="p-2.5 rounded-xl bg-bgMain">
+                  <span class="text-textMuted block">Groupes</span>
+                  <span class="font-semibold text-textMain">Natation & VMA</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-bgMain">
+                  <span class="text-textMuted block">Volume hebdo</span>
+                  <span class="font-mono-num font-semibold text-goldComp">24h / sem</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-2 border-t border-borderSubtle">
+                <span class="text-textMuted">Taux présence groupes</span>
+                <span class="font-mono-num font-bold text-emeraldOk">95.6%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE APPLICATION LOGIC                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. REALISTIC MOROCCAN CLUB DATASET
+    const athletesData = [
+      { id: 'ATH-1042', name: 'Adam El Idrissi', age: 16, city: 'Casablanca', discipline: 'Football', category: 'U17 Élite', plan: 'Élite Performance (3 900 DH)', fitness: 92, status: 'Actif' },
+      { id: 'ATH-1043', name: 'Lina Berrada', age: 18, city: 'Casablanca', discipline: 'Natation', category: 'Compétition', plan: 'Pack Évolution (1 200 DH)', fitness: 95, status: 'Actif' },
+      { id: 'ATH-1044', name: 'Sami Kabbaj', age: 22, city: 'Mohammedia', discipline: 'Basketball', category: 'Seniors', plan: 'Pass Liberté (450 DH)', fitness: 88, status: 'Actif' },
+      { id: 'ATH-1045', name: 'Mehdi Alaoui', age: 18, city: 'Casablanca', discipline: 'Football', category: 'U19', plan: 'Pack Évolution (1 200 DH)', fitness: 84, status: 'Expire bientôt' },
+      { id: 'ATH-1046', name: 'Inès Benjelloun', age: 15, city: 'Bouskoura', discipline: 'Tennis', category: 'Espoirs', plan: 'Élite Performance (3 900 DH)', fitness: 90, status: 'Expire bientôt' },
+      { id: 'ATH-1047', name: 'Omar Chraibi', age: 20, city: 'Casablanca', discipline: 'Basketball', category: 'Seniors', plan: 'Pass Liberté (450 DH)', fitness: 76, status: 'Expiré' },
+      { id: 'ATH-1048', name: 'Sara El Idrissi', age: 11, city: 'Casablanca', discipline: 'Natation', category: 'École U15', plan: 'École Champions (350 DH)', fitness: 89, status: 'Actif' },
+      { id: 'ATH-1049', name: 'Hamza Tazi', age: 17, city: 'Dar Bouazza', discipline: 'Football', category: 'U17 Élite', plan: 'Élite Performance (3 900 DH)', fitness: 91, status: 'Actif' }
+    ];
+
+    const transactionsData = [
+      { ref: 'REC-2026-891', athlete: 'Adam El Idrissi', motif: 'Élite Performance (Annuel)', mode: 'Virement', amount: '3 900 DH', status: 'Payé' },
+      { ref: 'REC-2026-890', athlete: 'Rayan Tazi', motif: 'Pack Évolution (Trimestriel)', mode: 'Carte CMI', amount: '1 350 DH', status: 'Payé' },
+      { ref: 'REC-2026-889', athlete: 'Mehdi Alaoui', motif: 'Renouvellement Trimestriel', mode: 'En attente', amount: '1 200 DH', status: 'En attente' },
+      { ref: 'REC-2026-888', athlete: 'Omar Chraibi', motif: 'Cotisation Mensuelle Déc.', mode: 'Espèces', amount: '450 DH', status: 'Retard' },
+      { ref: 'REC-2026-887', athlete: 'Lina Berrada', motif: 'Pack Évolution + Stage', mode: 'Virement', amount: '1 650 DH', status: 'Payé' }
+    ];
+
+    const calendarSessions = [
+      { day: 'Lundi 07 Déc.', time: '16:30 - 18:00', title: 'Football U17 — Transitions', discipline: 'Football', location: 'Terrain A', coach: 'Coach Karim', color: 'tealPerf' },
+      { day: 'Mardi 08 Déc.', time: '18:00 - 19:30', title: 'Basketball Seniors — Systèmes', discipline: 'Basketball', location: 'Salle Omnisports', coach: 'Coach Salma', color: 'goldComp' },
+      { day: 'Mercredi 09 Déc.', time: '15:00 - 16:30', title: 'École Natation — Technique', discipline: 'Natation', location: 'Bassin 25m', coach: 'Coach Mehdi', color: 'cyanData' },
+      { day: 'Jeudi 10 Déc.', time: '17:30 - 19:00', title: 'Tennis Espoirs — Service/Volée', discipline: 'Tennis', location: 'Court Central 1', coach: 'Coach Nadia', color: 'emeraldOk' },
+      { day: 'Vendredi 11 Déc.', time: '18:30 - 20:00', title: 'Football U19 — Prépa Match', discipline: 'Football', location: 'Terrain A', coach: 'Coach Karim', color: 'tealPerf' },
+      { day: 'Samedi 12 Déc.', time: '10:00 - 12:00', title: 'Match Amical vs FUS Académie', discipline: 'Football', location: 'Terrain Honneur', coach: 'Staff Complet', color: 'goldComp' },
+      { day: 'Samedi 12 Déc.', time: '14:30 - 16:30', title: 'Tournoi Inter-Clubs Basket', discipline: 'Basketball', location: 'Salle Omnisports', coach: 'Coach Salma', color: 'goldComp' },
+      { day: 'Dimanche 13 Déc.', time: '09:30 - 11:30', title: 'Chrono Officiel Natation', discipline: 'Natation', location: 'Bassin 25m', coach: 'Coach Mehdi', color: 'cyanData' }
+    ];
+
+    const physicalProfiles = [
+      {
+        name: 'Adam El Idrissi',
+        vma: '18.4',
+        readiness: '92',
+        acwr: '1.12',
+        hr: '52',
+        metrics: [
+          { label: 'Endurance Aérobie (VMA)', val: 92, color: 'bg-cyanData' },
+          { label: 'Explosivité & Sprint 30m', val: 88, color: 'bg-tealPerf' },
+          { label: 'Récupération Cardiaque', val: 94, color: 'bg-emeraldOk' },
+          { label: 'Gainage & Prévention Blessures', val: 85, color: 'bg-goldComp' }
+        ],
+        note: 'Excellente assimilation de la charge d\'entraînement sur les 3 dernières semaines. Aucun signe de fatigue neuromusculaire. Apte à 100% pour le match de samedi.'
+      },
+      {
+        name: 'Lina Berrada',
+        vma: '17.8',
+        readiness: '95',
+        acwr: '1.05',
+        hr: '49',
+        metrics: [
+          { label: 'Puissance Lactique (200m NL)', val: 96, color: 'bg-cyanData' },
+          { label: 'Coulée & Coulissement Hydro', val: 91, color: 'bg-tealPerf' },
+          { label: 'Récupération Cardiaque', val: 97, color: 'bg-emeraldOk' },
+          { label: 'Mobilité Épaules', val: 89, color: 'bg-goldComp' }
+        ],
+        note: 'Record personnel battu sur 200m Nage Libre lors du test chronométré de mardi. Maintenir le protocole d\'étirements scapulaires avant chaque séance bassin.'
+      },
+      {
+        name: 'Sami Kabbaj',
+        vma: '17.2',
+        readiness: '86',
+        acwr: '1.28',
+        hr: '56',
+        metrics: [
+          { label: 'Détente Verticale (CMJ)', val: 93, color: 'bg-goldComp' },
+          { label: 'Agilité & Changement de rythme', val: 90, color: 'bg-cyanData' },
+          { label: 'Endurance Intermittente', val: 84, color: 'bg-tealPerf' },
+          { label: 'Récupération Articulaire', val: 81, color: 'bg-amberWarn' }
+        ],
+        note: 'Ratio charge aiguë légèrement haut (1.28) suite au tournoi du week-end. Alléger le volume de sauts pliométriques jeudi pour optimiser la fraîcheur.'
+      }
+    ];
+
+    const screenTitles = {
+      dashboard: 'Tableau de bord',
+      athletes: 'Gestion des Adhérents & Athlètes',
+      subscriptions: 'Abonnements & Formules (DH)',
+      finances: 'Paiements & Finances',
+      calendar: 'Calendrier des Entraînements',
+      performance: 'Suivi Physique & Biométrie',
+      parents: 'Espace Parents & Familles',
+      coaches: 'Gestion des Entraîneurs',
+      login: 'Connexion',
+      register: 'Création de compte'
+    };
+
+    // 2. SPA NAVIGATION ENGINE (10 SCREENS)
+    function navigateTo(screenId) {
+      const authWrapper = document.getElementById('auth-wrapper');
+      const appShell = document.getElementById('app-shell');
+      const loginScreen = document.getElementById('screen-login');
+      const registerScreen = document.getElementById('screen-register');
+
+      toggleMobileSidebar(false);
+
+      if (screenId === 'login' || screenId === 'register') {
+        appShell.classList.add('hidden');
+        authWrapper.classList.remove('hidden');
+        loginScreen.classList.toggle('hidden', screenId !== 'login');
+        registerScreen.classList.toggle('hidden', screenId !== 'register');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      authWrapper.classList.add('hidden');
+      appShell.classList.remove('hidden');
+
+      // Hide all main views
+      document.querySelectorAll('#viewport > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + screenId);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      // Update header title
+      document.getElementById('header-page-title').textContent = screenTitles[screenId] || 'Athlispace-X';
+
+      // Update active nav styling
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === screenId;
+        if (isActive) {
+          btn.classList.add('bg-tealPerf/15', 'text-tealPerf', 'border', 'border-tealPerf/30');
+          btn.classList.remove('text-textMuted', 'hover:bg-bgElevated', 'hover:text-textMain');
+        } else {
+          btn.classList.remove('bg-tealPerf/15', 'text-tealPerf', 'border', 'border-tealPerf/30');
+          btn.classList.add('text-textMuted', 'hover:bg-bgElevated', 'hover:text-textMain');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-sidebar-overlay');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function toggleNotifications() {
+      const dropdown = document.getElementById('notif-dropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    // 3. RENDER FUNCTIONS
+    function renderDashboardRecentAthletes() {
+      const container = document.getElementById('dashboard-recent-athletes');
+      container.innerHTML = athletesData.slice(0, 3).map(a => {
+        const initials = a.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+        const badgeColor = a.status === 'Actif' ? 'text-emeraldOk bg-emeraldOk/15' : 'text-amberWarn bg-amberWarn/15';
+        return `
+          <div class="p-3 rounded-xl bg-bgMain border border-borderSubtle/70 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-bgElevated border border-borderSubtle flex items-center justify-center font-display font-bold text-xs text-tealPerf">${initials}</div>
+              <div>
+                <div class="text-xs font-bold text-textMain">${a.name}</div>
+                <div class="text-[11px] text-textMuted">${a.discipline} • ${a.category}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-mono-num px-2 py-0.5 rounded-md ${badgeColor}">${a.status}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAthletesTable() {
+      const tbody = document.getElementById('athletes-table-body');
+      const searchVal = (document.getElementById('athlete-search-input')?.value || '').toLowerCase();
+      const discFilter = document.getElementById('athlete-filter-discipline')?.value || 'ALL';
+      const statusFilter = document.getElementById('athlete-filter-status')?.value || 'ALL';
+
+      const filtered = athletesData.filter(a => {
+        const matchSearch = a.name.toLowerCase().includes(searchVal) || a.id.toLowerCase().includes(searchVal) || a.city.toLowerCase().includes(searchVal);
+        const matchDisc = discFilter === 'ALL' || a.discipline === discFilter;
+        const matchStatus = statusFilter === 'ALL' || a.status === statusFilter;
+        return matchSearch && matchDisc && matchStatus;
+      });
+
+      tbody.innerHTML = filtered.map(a => {
+        const initials = a.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+        let statusStyle = 'bg-emeraldOk/15 text-emeraldOk border-emeraldOk/30';
+        if (a.status === 'Expire bientôt') statusStyle = 'bg-amberWarn/15 text-amberWarn border-amberWarn/30';
+        if (a.status === 'Expiré') statusStyle = 'bg-coralErr/15 text-coralErr border-coralErr/30';
+
+        return `
+          <tr class="hover:bg-bgElevated/50 transition">
+            <td class="py-3.5 px-5">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-tealPerf/15 border border-tealPerf/30 flex items-center justify-center font-display font-bold text-xs text-tealPerf">${initials}</div>
+                <div>
+                  <div class="font-semibold text-textMain">${a.name}</div>
+                  <div class="text-[11px] font-mono-num text-textMuted">${a.id} • ${a.age} ans • ${a.city}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-textMain">${a.discipline}</div>
+              <div class="text-xs text-textMuted">${a.category}</div>
+            </td>
+            <td class="py-3.5 px-4 font-mono-num text-xs text-textMain">${a.plan}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 bg-bgMain rounded-full overflow-hidden">
+                  <div class="bg-cyanData h-full" style="width: ${a.fitness}%"></div>
+                </div>
+                <span class="font-mono-num text-xs text-cyanData">${a.fitness}%</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-medium ${statusStyle}">${a.status}</span>
+            </td>
+            <td class="py-3.5 px-5 text-right">
+              <button onclick="navigateTo('performance')" class="px-2.5 py-1 rounded-lg bg-bgMain hover:border-cyanData border border-borderSubtle text-xs text-cyanData transition">Suivi</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTransactionsTable() {
+      const tbody = document.getElementById('transactions-table-body');
+      tbody.innerHTML = transactionsData.map(t => {
+        let badge = 'bg-emeraldOk/15 text-emeraldOk';
+        if (t.status === 'En attente') badge = 'bg-amberWarn/15 text-amberWarn';
+        if (t.status === 'Retard') badge = 'bg-coralErr/15 text-coralErr';
+
+        return `
+          <tr class="hover:bg-bgElevated/40 transition">
+            <td class="py-3.5 px-5 font-mono-num text-xs text-tealPerf">${t.ref}</td>
+            <td class="py-3.5 px-4 font-semibold text-textMain">${t.athlete}</td>
+            <td class="py-3.5 px-4 text-xs text-textMuted">${t.motif}</td>
+            <td class="py-3.5 px-4 text-xs text-textMain">${t.mode}</td>
+            <td class="py-3.5 px-4 font-mono-num font-bold text-textMain">${t.amount}</td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg text-xs font-medium ${badge}">${t.status}</span></td>
+            <td class="py-3.5 px-5 text-right">
+              <button onclick="showToast('Reçu PDF ${t.ref} téléchargé.', 'info')" class="text-xs text-goldComp hover:underline font-mono-num">PDF ↓</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterCalendar(discipline) {
+      const grid = document.getElementById('calendar-grid');
+      const items = discipline === 'ALL' ? calendarSessions : calendarSessions.filter(s => s.discipline === discipline);
+      grid.innerHTML = items.map(s => `
+        <div class="bg-bgCard border border-borderSubtle hover:border-${s.color} rounded-2xl p-4 flex flex-col justify-between transition shadow-card">
+          <div>
+            <div class="flex items-center justify-between text-xs font-mono-num mb-2">
+              <span class="text-textMuted">${s.day}</span>
+              <span class="px-2 py-0.5 rounded bg-${s.color}/15 text-${s.color} font-semibold">${s.time}</span>
+            </div>
+            <h3 class="font-display font-bold text-sm text-textMain">${s.title}</h3>
+            <p class="text-xs text-textMuted mt-1">${s.location} • ${s.coach}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-borderSubtle flex items-center justify-between text-[11px]">
+            <span class="font-mono-num text-${s.color}">${s.discipline}</span>
+            <button onclick="showToast('Feuille de présence ouverte pour : ${s.title}', 'info')" class="text-textMain hover:text-tealPerf">Présences →</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updatePerformanceProfile(index) {
+      const p = physicalProfiles[index] || physicalProfiles[0];
+      document.getElementById('perf-vma').innerHTML = `${p.vma} <span class="text-xs text-textMuted">km/h</span>`;
+      document.getElementById('perf-readiness').innerHTML = `${p.readiness}<span class="text-sm">/100</span>`;
+      document.getElementById('perf-acwr').textContent = p.acwr;
+      document.getElementById('perf-hr').innerHTML = `${p.hr} <span class="text-xs text-textMuted">bpm</span>`;
+      document.getElementById('perf-coach-note').textContent = p.note;
+
+      document.getElementById('perf-bars-container').innerHTML = p.metrics.map(m => `
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-medium text-textMain">${m.label}</span>
+            <span class="font-mono-num font-bold text-textMain">${m.val}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-bgMain rounded-full overflow-hidden">
+            <div class="${m.color} h-full rounded-full transition-all duration-500" style="width: ${m.val}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 4. MODALS & INTERACTIVE ACTIONS
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function openAddAthleteModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-borderSubtle">
+            <h3 class="font-display font-bold text-lg text-textMain">Inscrire un nouvel adhérent</h3>
+            <button onclick="closeModal()" class="text-textMuted hover:text-textMain">✕</button>
+          </div>
+          <form onsubmit="submitNewAthlete(event)" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-textMuted uppercase mb-1">Nom complet</label>
+                <input id="new-ath-name" type="text" required placeholder="Ex: Yassine Bennani" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-textMain outline-none focus:border-tealPerf" />
+              </div>
+              <div>
+                <label class="block text-xs text-textMuted uppercase mb-1">Âge</label>
+                <input id="new-ath-age" type="number" required value="16" min="5" max="75" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-textMain outline-none focus:border-tealPerf" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-textMuted uppercase mb-1">Discipline</label>
+                <select id="new-ath-disc" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-textMain outline-none">
+                  <option>Football</option>
+                  <option>Basketball</option>
+                  <option>Natation</option>
+                  <option>Tennis</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-textMuted uppercase mb-1">Formule (DH)</label>
+                <select id="new-ath-plan" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-textMain outline-none">
+                  <option>Pack Évolution (1 200 DH)</option>
+                  <option>Élite Performance (3 900 DH)</option>
+                  <option>Pass Liberté (450 DH)</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-3">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-bgElevated text-xs font-medium text-textMuted">Annuler</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-goldComp text-bgMain font-display font-bold text-xs shadow-gold-glow">Valider l'inscription</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitNewAthlete(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-ath-name').value;
+      const age = document.getElementById('new-ath-age').value;
+      const discipline = document.getElementById('new-ath-disc').value;
+      const plan = document.getElementById('new-ath-plan').value;
+
+      athletesData.unshift({
+        id: 'ATH-' + Math.floor(1050 + Math.random() * 900),
+        name,
+        age,
+        city: 'Casablanca',
+        discipline,
+        category: age < 18 ? 'Académie Jeunes' : 'Seniors',
+        plan,
+        fitness: 90,
+        status: 'Actif'
+      });
+
+      const kpiTotal = document.getElementById('kpi-total-athletes');
+      if (kpiTotal) kpiTotal.textContent = parseInt(kpiTotal.textContent, 10) + 1;
+
+      renderAthletesTable();
+      renderDashboardRecentAthletes();
+      closeModal();
+      showToast(`${name} a été ajouté avec succès à l'effectif !`, 'success');
+    }
+
+    function openPaymentModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-borderSubtle">
+            <h3 class="font-display font-bold text-lg text-textMain">Encaisser un règlement (DH)</h3>
+            <button onclick="closeModal()" class="text-textMuted hover:text-textMain">✕</button>
+          </div>
+          <form onsubmit="submitPayment(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs text-textMuted uppercase mb-1">Adhérent</label>
+              <input id="pay-athlete" type="text" required value="Mehdi Alaoui" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-textMain outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-textMuted uppercase mb-1">Montant (DH)</label>
+                <input id="pay-amount" type="number" required value="1200" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-mono-num text-goldComp outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-textMuted uppercase mb-1">Mode de règlement</label>
+                <select id="pay-mode" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-textMain outline-none">
+                  <option>Carte Bancaire / CMI</option>
+                  <option>Espèces</option>
+                  <option>Virement Bancaire</option>
+                  <option>Chèque</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-3">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-bgElevated text-xs font-medium text-textMuted">Annuler</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emeraldOk text-bgMain font-display font-bold text-xs">Valider & Générer Reçu</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitPayment(e) {
+      e.preventDefault();
+      const athlete = document.getElementById('pay-athlete').value;
+      const amount = Number(document.getElementById('pay-amount').value).toLocaleString('fr-FR') + ' DH';
+      const mode = document.getElementById('pay-mode').value;
+
+      transactionsData.unshift({
+        ref: 'REC-2026-' + Math.floor(892 + Math.random() * 100),
+        athlete,
+        motif: 'Règlement Cotisation',
+        mode,
+        amount,
+        status: 'Payé'
+      });
+
+      renderTransactionsTable();
+      closeModal();
+      showToast(`Règlement de ${amount} enregistré pour ${athlete}.`, 'success');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      navigateTo('dashboard');
+      showToast('Authentification réussie. Bienvenue sur Athlispace-X !', 'success');
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      navigateTo('dashboard');
+      showToast('Votre espace club a été créé et configuré !', 'success');
+    }
+
+    function quickDemoLogin(roleName, targetView) {
+      document.getElementById('user-role-name').textContent = roleName;
+      navigateTo(targetView);
+      showToast(`Connecté en mode démonstration : ${roleName}`, 'info');
+    }
+
+    function handleGlobalSearch(query) {
+      if (query.trim().length > 1) {
+        navigateTo('athletes');
+        const input = document.getElementById('athlete-search-input');
+        if (input) {
+          input.value = query;
+          renderAthletesTable();
+        }
+      }
+    }
+
+    // 5. TOAST FEEDBACK ENGINE
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      let borderClass = 'border-tealPerf/50 text-tealPerf';
+      if (type === 'success') borderClass = 'border-emeraldOk/50 text-emeraldOk';
+      if (type === 'warn') borderClass = 'border-amberWarn/50 text-amberWarn';
+
+      toast.className = `pointer-events-auto bg-bgCard/95 backdrop-blur-md border ${borderClass} rounded-xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3 text-xs view-animate`;
+      toast.innerHTML = `
+        <span class="text-textMain font-medium">${message}</span>
+        <button onclick="this.parentElement.remove()" class="text-textMuted hover:text-textMain">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4200);
+    }
+
+    // INITIALIZE APPLICATION ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDashboardRecentAthletes();
+      renderAthletesTable();
+      renderTransactionsTable();
+      filterCalendar('ALL');
+      updatePerformanceProfile(0);
+      navigateTo('dashboard');
+    });
+  </script>
+</body>
+</html>
